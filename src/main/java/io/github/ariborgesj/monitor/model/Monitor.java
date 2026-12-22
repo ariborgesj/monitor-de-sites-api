@@ -1,4 +1,122 @@
 package io.github.ariborgesj.monitor.model;
 
+import java.time.Instant;
+
 public class Monitor{
+    private Long id;
+    private String nome;
+    private String url;
+    private Integer intervaloSegundos;
+    private Integer timeoutSegundos;
+    private Integer limiteFalhas;
+    private Boolean ativo;
+    private EstadoMonitor estado;
+    private Integer falhasConsecutivas;
+    private Long geracao;
+    private Instant criadoEm;
+    private Instant ultimaVerificacaoEm;
+
+    public Monitor(){
+        this.ativo = true;
+        this.estado = EstadoMonitor.DESCONHECIDO;
+        this.falhasConsecutivas = 0;
+        this.geracao = 0L;
+        this.criadoEm = Instant.now();
+    }
+
+    public Long getId(){
+        return id;
+    }
+
+    public void setId(Long id){
+        this.id = id;
+    }
+
+    public String getNome(){
+        return nome;
+    }
+
+    public void setNome(String nome){
+        this.nome = nome;
+    }
+
+    public String getUrl(){
+        return url;
+    }
+
+    public void setUrl(String url){
+        this.url = url;
+    }
+
+    public Integer getIntervaloSegundos(){
+        return intervaloSegundos;
+    }
+
+    public void setIntervaloSegundos(Integer intervaloSegundos){
+        this.intervaloSegundos = intervaloSegundos;
+    }
+
+    public Integer getTimeoutSegundos(){
+        return timeoutSegundos;
+    }
+
+    public void setTimeoutSegundos(Integer timeoutSegundos){
+        this.timeoutSegundos = timeoutSegundos;
+    }
+
+    public Integer getLimiteFalhas(){
+        return limiteFalhas;
+    }
+
+    public void setLimiteFalhas(Integer limiteFalhas){
+        this.limiteFalhas = limiteFalhas;
+    }
+
+    public boolean isAtivo(){
+        return ativo;
+    }
+
+    public void setAtivo(boolean ativo){
+        this.ativo = ativo;
+    }
+
+    public EstadoMonitor getEstado(){
+        return estado;
+    }
+
+    public void setEstado(EstadoMonitor estado){
+        this.estado = estado;
+    }
+
+    public Integer getFalhasConsecutivas(){
+        return falhasConsecutivas;
+    }
+
+    public void setFalhasConsecutivas(Integer falhasConsecutivas){
+        this.falhasConsecutivas = falhasConsecutivas;
+    }
+
+    public Long getGeracao(){
+        return geracao;
+    }
+
+    public void setGeracao(Long geracao){
+        this.geracao = geracao;
+    }
+
+    public Instant getCriadoEm(){
+        return criadoEm;
+    }
+
+    public void setCriadoEm(Instant criadoEm){
+        this.criadoEm = criadoEm;
+    }
+
+    public Instant getUltimaVerificacaoEm(){
+        return ultimaVerificacaoEm;
+    }
+
+    public void setUltimaVerificacaoEm(Instant ultimaVerificacaoEm){
+        this.ultimaVerificacaoEm = ultimaVerificacaoEm;
+    }
 }
