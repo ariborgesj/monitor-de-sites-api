@@ -29,5 +29,22 @@ public class MonitorService{
                 monitor.getUltimaVerificacaoEm());
     }
 
+    public MonitorResponse criar(CriarMonitorRequest request){
+        Monitor monitor = new Monitor();
 
+        monitor.setId(geradorId.getAndIncrement());
+        monitor.setNome(request.nome());
+        monitor.setUrl(request.url());
+        monitor.setIntervaloSegundos(request.intervaloSegundos() == null ? 60 : request.intervaloSegundos());
+        monitor.setTimeoutSegundos(request.timeoutSegundos() == null ? 5 : request.timeoutSegundos());
+        monitor.setLimiteFalhas(request.limiteFalhas() == null ? 3 : request.limiteFalhas());
+
+        if(request.ativo() != null){
+            monitor.setAtivo(request.ativo());
+        }
+
+        monitores.put(monitor.getId(), monitor);
+
+        return toResponse(monitor);
+    }
 }
