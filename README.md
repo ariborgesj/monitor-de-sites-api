@@ -15,12 +15,14 @@ Quando um serviço cai e ninguém está olhando, quem descobre é o usuário. O 
 - Histórico com status HTTP, tempo de resposta e tipo de erro
 - Alertas de queda e de recuperação
 - Envio opcional de alertas por webhook
+- Documentação interativa com Swagger UI
 
 ## Tecnologias
 
 - Java 21 e Spring Boot 4
 - Spring Web, Validation e Spring Data JPA
 - PostgreSQL 17 e Flyway
+- springdoc-openapi (Swagger UI)
 - Maven, Docker Compose, JUnit e Testcontainers
 
 ## Como funciona
@@ -36,6 +38,14 @@ Quando um serviço cai e ninguém está olhando, quem descobre é o usuário. O 
 | Falha abaixo do limite | contador aumenta, estado mantido |
 | Falhas atingem o limite | estado `OFFLINE` e alerta `QUEDA` |
 | Sucesso após `OFFLINE` | estado `ONLINE` e alerta `RECUPERACAO` |
+
+Pausar um monitor preserva seu estado. Reativar volta para `DESCONHECIDO`. Alterar a URL apaga o histórico e reinicia o monitoramento. Um monitor na fila ou em execução não é enfileirado de novo.
+
+### Alertas por webhook
+
+O alerta é enviado em um `POST` com `id`, `monitorId`, `nomeMonitor`, `url`, `tipo` e `criadoEm`. Há uma tentativa, com timeout de 5 segundos. Para testar, use o [webhook.site](https://webhook.site).
+
+Discord e Slack esperam outro formato de mensagem, então não recebem este JSON diretamente.
 
 ## Como executar
 
@@ -72,6 +82,8 @@ O usuário, a senha e o banco devem ser os mesmos definidos no `docker-compose.y
 
 ## API
 
+Com a aplicação rodando, explore e teste as rotas no [Swagger UI](http://localhost:8080/swagger-ui.html). O documento OpenAPI fica em `http://localhost:8080/v3/api-docs`.
+
 | Método | Rota | Descrição |
 |---|---|---|
 | POST | `/monitores` | cadastra um monitor |
@@ -101,7 +113,42 @@ curl -i -X POST http://localhost:8080/monitores \
 
 No `PUT`, todos esses campos são obrigatórios.
 
-Respostas de erro usam um formato único, com `timestamp`, `status`, `erro`, `mensagem` e `campos`.
+### Respostas
+
+| Recurso | Campos |
+|---|---|
+| Monitor | `id`, `nome`, `url`, `intervaloSegundos`, `timeoutSegundos`, `limiteFalhas`, `ativo`, `estado`, `falhasConsecutivas`, `criadoEm`, `ultimaVerificacaoEm` |
+| Verificação | `id`, `monitorId`, `verificadoEm`, `resultado`, `statusHttp`, `tempoRespostaMs`, `tipoErro` |
+| Alerta | `id`, `monitorId`, `nomeMonitor`, `url`, `tipo`, `criadoEm`, `statusEnvio` |
+
+Datas usam ISO 8601 em UTC. Listas são arrays JSON.
+
+### Status HTTP
+
+| Código | Quando |
+|---|---|
+| 200 | consulta ou atualização |
+| 201 | monitor criado |
+| 204 | monitor excluído |
+| 400 | dados ou parâmetros inválidos |
+| 404 | monitor ou rota inexistente |
+| 405 | método não permitido |
+| 406 | `Accept` que não admite JSON (sem corpo) |
+| 409 | nome repetido |
+| 415 | `Content-Type` diferente de JSON |
+| 500 | erro inesperado |
+
+Os erros (exceto o 406) usam um formato único:
+
+```json
+{
+  "timestamp": "2026-12-23T14:00:00Z",
+  "status": 400,
+  "erro": "Bad Request",
+  "mensagem": "Dados inválidos",
+  "campos": [{ "campo": "url", "mensagem": "deve usar http ou https" }]
+}
+```
 
 ## Testes
 
@@ -120,12 +167,21 @@ Os testes de integração usam Testcontainers, então o Docker precisa estar em 
 
 ## Roadmap
 
-- [ ] CRUD de monitores em memória
+- [ ] CRUD de monitores em memória, com Swagger UI
 - [ ] PostgreSQL, Flyway e JPA
-- [ ] Validação e tratamento de erros
+- [ ] Validação, tratamento de erros e códigos no Swagger
 - [ ] Verificação com cliente HTTP
 - [ ] Agendador e histórico
 - [ ] Estados, alertas, transações e testes
 - [ ] Paralelismo e webhook assíncrono
 
-Depois da v1: Spring Security com JWT, aplicação em Docker, métricas, novas tentativas de envio e proteção contra URLs de rede interna.
+### Depois da v1
+
+Antes de publicar na internet:
+
+- [ ] Autenticação com Spring Security (JWT como evolução)
+- [ ] Proteção contra SSRF (bloquear endereços internos)
+- [ ] Segredos fora do código, HTTPS e banco sem porta exposta
+- [ ] Swagger UI protegido ou desativado
+
+Evoluções: deploy na nuvem com Docker, limite de requisições, métricas e novas tentativas de envio.
