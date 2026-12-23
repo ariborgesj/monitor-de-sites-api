@@ -4,14 +4,16 @@ import io.github.ariborgesj.monitor.dto.CriarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.MonitorResponse;
 import io.github.ariborgesj.monitor.model.Monitor;
 import org.springframework.stereotype.Service;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class MonitorService{
-    private Map<Long, Monitor> monitores = new ConcurrentHashMap<>();
-    private AtomicLong geradorId = new AtomicLong(1);
+    private final Map<Long, Monitor> monitores = new ConcurrentHashMap<>();
+    private final AtomicLong geradorId = new AtomicLong(1);
 
     //metodo auxiliar
     private MonitorResponse toResponse(Monitor monitor){
@@ -46,5 +48,12 @@ public class MonitorService{
         monitores.put(monitor.getId(), monitor);
 
         return toResponse(monitor);
+    }
+
+    public List<MonitorResponse> listarTodos(){
+        return monitores.values().stream()
+                .sorted(Comparator.comparing(Monitor::getId))
+                .map(this::toResponse)
+                .toList();
     }
 }
