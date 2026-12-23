@@ -56,4 +56,17 @@ public class MonitorService{
                 .map(this::toResponse)
                 .toList();
     }
+
+    public MonitorResponse buscarPorId(Long id){
+        if(id == null){
+            throw new IllegalArgumentException("O ID passado é nulo");
+        }
+
+        Monitor monitor = monitores.get(id);
+        if(monitor == null){
+            throw new RuntimeException("Monitor #" + id + " não encontrado");
+        }
+
+        return toResponse(monitor);
+    }
 }
