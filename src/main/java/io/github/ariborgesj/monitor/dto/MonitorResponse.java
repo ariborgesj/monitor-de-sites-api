@@ -1,7 +1,6 @@
 package io.github.ariborgesj.monitor.dto;
 
 import io.github.ariborgesj.monitor.model.EstadoMonitor;
-
 import java.time.Instant;
 
 public record MonitorResponse(
