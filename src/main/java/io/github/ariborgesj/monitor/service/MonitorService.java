@@ -1,5 +1,6 @@
 package io.github.ariborgesj.monitor.service;
 
+import io.github.ariborgesj.monitor.dto.AtualizarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.CriarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.MonitorResponse;
 import io.github.ariborgesj.monitor.model.Monitor;
@@ -14,22 +15,6 @@ import java.util.concurrent.atomic.AtomicLong;
 public class MonitorService{
     private final Map<Long, Monitor> monitores = new ConcurrentHashMap<>();
     private final AtomicLong geradorId = new AtomicLong(1);
-
-    //metodo auxiliar
-    private MonitorResponse toResponse(Monitor monitor){
-        return new MonitorResponse(
-                monitor.getId(),
-                monitor.getNome(),
-                monitor.getUrl(),
-                monitor.getIntervaloSegundos(),
-                monitor.getTimeoutSegundos(),
-                monitor.getLimiteFalhas(),
-                monitor.isAtivo(),
-                monitor.getEstado(),
-                monitor.getFalhasConsecutivas(),
-                monitor.getCriadoEm(),
-                monitor.getUltimaVerificacaoEm());
-    }
 
     public MonitorResponse criar(CriarMonitorRequest request){
         Monitor monitor = new Monitor();
@@ -68,5 +53,41 @@ public class MonitorService{
         }
 
         return toResponse(monitor);
+    }
+
+    public MonitorResponse atualizar(Long id, AtualizarMonitorRequest request){
+        if(id == null){
+            throw new IllegalArgumentException("O ID passado é nulo");
+        }
+
+        Monitor monitor = monitores.get(id);
+        if(monitor == null){
+            throw new RuntimeException("Monitor #" + id + " não encontrado");
+        }
+
+        monitor.setNome(request.nome());
+        monitor.setUrl(request.url());
+        monitor.setIntervaloSegundos(request.intervaloSegundos());
+        monitor.setTimeoutSegundos(request.timeoutSegundos());
+        monitor.setLimiteFalhas(request.limiteFalhas());
+        monitor.setAtivo(request.ativo());
+
+        return toResponse(monitor);
+    }
+
+    //metodo auxiliar
+    private MonitorResponse toResponse(Monitor monitor){
+        return new MonitorResponse(
+                monitor.getId(),
+                monitor.getNome(),
+                monitor.getUrl(),
+                monitor.getIntervaloSegundos(),
+                monitor.getTimeoutSegundos(),
+                monitor.getLimiteFalhas(),
+                monitor.isAtivo(),
+                monitor.getEstado(),
+                monitor.getFalhasConsecutivas(),
+                monitor.getCriadoEm(),
+                monitor.getUltimaVerificacaoEm());
     }
 }
