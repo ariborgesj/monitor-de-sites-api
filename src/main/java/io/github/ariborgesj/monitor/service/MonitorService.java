@@ -75,6 +75,19 @@ public class MonitorService{
         return toResponse(monitor);
     }
 
+    public void deletar(Long id){
+        if(id == null){
+            throw new IllegalArgumentException("O ID passado é nulo");
+        }
+
+        Monitor monitor = monitores.get(id);
+        if(monitor == null){
+            throw new RuntimeException("Monitor #" + id + " não encontrado");
+        }
+
+        monitores.remove(id);
+    }
+
     //metodo auxiliar
     private MonitorResponse toResponse(Monitor monitor){
         return new MonitorResponse(
