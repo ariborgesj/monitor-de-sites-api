@@ -1,12 +1,17 @@
 package io.github.ariborgesj.monitor.exception;
 
+import io.github.ariborgesj.monitor.dto.CampoErro;
 import io.github.ariborgesj.monitor.dto.ErroResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+
+import static sun.reflect.misc.FieldUtil.getField;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler{
@@ -34,5 +39,25 @@ public class GlobalExceptionHandler{
         return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
     }
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErroResponse> tratarValidacao(MethodArgumentNotValidException ex){
+        List<CampoErro> campos = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(fieldError -> new CampoErro(
+                        fieldError.getField(),
+                        fieldError.getDefaultMessage()
+                ))
+                .toList();
 
+        ErroResponse erro = new ErroResponse(
+                Instant.now(),
+                400,
+                "Bad Request",
+                "Dados inválidos",
+                campos
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+    }
 }
