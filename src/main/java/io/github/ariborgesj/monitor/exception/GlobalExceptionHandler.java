@@ -2,6 +2,7 @@ package io.github.ariborgesj.monitor.exception;
 
 import io.github.ariborgesj.monitor.dto.CampoErro;
 import io.github.ariborgesj.monitor.dto.ErroResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -24,7 +25,7 @@ public class GlobalExceptionHandler{
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(erro);
     }
 
-    @ExceptionHandler(ConflitoException.class)
+    @ExceptionHandler({ConflitoException.class, DataIntegrityViolationException.class})
     public ResponseEntity<ErroResponse> tratarConflito(ConflitoException ex){
         ErroResponse erro = new ErroResponse(
                 Instant.now(),
