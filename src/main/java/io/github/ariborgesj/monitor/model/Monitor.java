@@ -1,8 +1,13 @@
 package io.github.ariborgesj.monitor.model;
 
+import jakarta.persistence.*;
 import java.time.Instant;
 
+@Entity
+@Table(name = "monitor")
 public class Monitor{
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String nome;
     private String url;
@@ -10,6 +15,7 @@ public class Monitor{
     private Integer timeoutSegundos;
     private Integer limiteFalhas;
     private Boolean ativo;
+    @Enumerated(EnumType.STRING)
     private EstadoMonitor estado;
     private Integer falhasConsecutivas;
     private Long geracao;
@@ -72,11 +78,11 @@ public class Monitor{
         this.limiteFalhas = limiteFalhas;
     }
 
-    public boolean isAtivo(){
+    public Boolean isAtivo(){
         return ativo;
     }
 
-    public void setAtivo(boolean ativo){
+    public void setAtivo(Boolean ativo){
         this.ativo = ativo;
     }
 
