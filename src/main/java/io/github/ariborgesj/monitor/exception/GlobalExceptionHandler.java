@@ -37,6 +37,18 @@ public class GlobalExceptionHandler{
         return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErroResponse> tratarViolacaoIntegridade(DataIntegrityViolationException ex){
+        ErroResponse erro = new ErroResponse(
+                Instant.now(),
+                409,
+                "Conflict",
+                "Já existe um monitor com este nome",
+                List.of()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErroResponse> tratarValidacao(MethodArgumentNotValidException ex){
         List<CampoErro> campos = ex.getBindingResult()
