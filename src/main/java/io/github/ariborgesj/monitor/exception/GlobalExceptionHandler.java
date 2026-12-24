@@ -23,7 +23,16 @@ public class GlobalExceptionHandler{
     }
 
     @ExceptionHandler(ConflitoException.class)
-    public
+    public ResponseEntity<ErroResponse> monitorJaExiste(ConflitoException ex){
+        ErroResponse erro = new ErroResponse(
+                Instant.now(),
+                409,
+                "Conflict",
+                ex.getMessage(),
+                List.of()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
 
     @
 }
