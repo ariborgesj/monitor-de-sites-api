@@ -25,7 +25,7 @@ public class GlobalExceptionHandler{
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(erro);
     }
 
-    @ExceptionHandler({ConflitoException.class, DataIntegrityViolationException.class})
+    @ExceptionHandler(ConflitoException.class)
     public ResponseEntity<ErroResponse> tratarConflito(ConflitoException ex){
         ErroResponse erro = new ErroResponse(
                 Instant.now(),
