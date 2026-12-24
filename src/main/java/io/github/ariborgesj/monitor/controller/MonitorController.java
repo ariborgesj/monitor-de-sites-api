@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
-//ETAPA 1 CONCLUIDA!!!
+
 @RestController
 @RequestMapping("/monitores")
 public class MonitorController{
