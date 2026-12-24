@@ -4,6 +4,7 @@ import io.github.ariborgesj.monitor.dto.AtualizarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.CriarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.MonitorResponse;
 import io.github.ariborgesj.monitor.service.MonitorService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class MonitorController{
     }
 
     @PostMapping
-    public ResponseEntity<MonitorResponse> criar(@RequestBody CriarMonitorRequest request){
+    public ResponseEntity<MonitorResponse> criar(@Valid @RequestBody CriarMonitorRequest request){
         MonitorResponse response = monitorService.criar(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -35,13 +36,13 @@ public class MonitorController{
     }
 
     @PutMapping("/{id}")
-    public MonitorResponse atualizar(@PathVariable Long id, @RequestBody AtualizarMonitorRequest request){
+    public MonitorResponse atualizar(@PathVariable Long id, @Valid @RequestBody AtualizarMonitorRequest request){
         return monitorService.atualizar(id, request);
     }
 
     @DeleteMapping("/{id}")
-    public void deletar(@PathVariable Long id){
+    public ResponseEntity<Void> deletar(@PathVariable Long id){
         monitorService.deletar(id);
-        ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }
