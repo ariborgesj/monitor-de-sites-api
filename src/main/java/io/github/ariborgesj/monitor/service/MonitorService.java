@@ -4,22 +4,22 @@ import io.github.ariborgesj.monitor.dto.AtualizarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.CriarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.MonitorResponse;
 import io.github.ariborgesj.monitor.model.Monitor;
+import io.github.ariborgesj.monitor.repository.MonitorRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class MonitorService{
-    private final Map<Long, Monitor> monitores = new ConcurrentHashMap<>();
-    private final AtomicLong geradorId = new AtomicLong(1);
+    private final MonitorRepository monitorRepository;
+
+    public MonitorService(MonitorRepository monitorRepository){
+        this.monitorRepository = monitorRepository;
+    }
 
     public MonitorResponse criar(CriarMonitorRequest request){
         Monitor monitor = new Monitor();
 
-        monitor.setId(geradorId.getAndIncrement());
         monitor.setNome(request.nome());
         monitor.setUrl(request.url());
         monitor.setIntervaloSegundos(request.intervaloSegundos() == null ? 60 : request.intervaloSegundos());
@@ -30,40 +30,26 @@ public class MonitorService{
             monitor.setAtivo(request.ativo());
         }
 
-        monitores.put(monitor.getId(), monitor);
-
-        return toResponse(monitor);
+        Monitor monitorSalvo = monitorRepository.save(monitor);
+        return toResponse(monitorSalvo);
     }
 
     public List<MonitorResponse> listarTodos(){
-        return monitores.values().stream()
-                .sorted(Comparator.comparing(Monitor::getId))
+        return monitorRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
+                .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
     public MonitorResponse buscarPorId(Long id){
-        if(id == null){
-            throw new IllegalArgumentException("O ID passado é nulo");
-        }
-
-        Monitor monitor = monitores.get(id);
-        if(monitor == null){
-            throw new RuntimeException("Monitor #" + id + " não encontrado");
-        }
-
+        Monitor monitor = monitorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Monitor #" + id + " não encontrado"));
         return toResponse(monitor);
     }
 
     public MonitorResponse atualizar(Long id, AtualizarMonitorRequest request){
-        if(id == null){
-            throw new IllegalArgumentException("O ID passado é nulo");
-        }
-
-        Monitor monitor = monitores.get(id);
-        if(monitor == null){
-            throw new RuntimeException("Monitor #" + id + " não encontrado");
-        }
+        Monitor monitor = monitorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Monitor #" + id + " não encontrado"));
 
         monitor.setNome(request.nome());
         monitor.setUrl(request.url());
@@ -72,17 +58,16 @@ public class MonitorService{
         monitor.setLimiteFalhas(request.limiteFalhas());
         monitor.setAtivo(request.ativo());
 
-        return toResponse(monitor);
+        Monitor monitorSalvo = monitorRepository.save(monitor);
+        return toResponse(monitorSalvo);
     }
 
     public void deletar(Long id){
-        if(id == null){
-            throw new IllegalArgumentException("O ID passado é nulo");
-        }
-
-        if(monitores.remove(id) == null){
+        if(!monitorRepository.existsById(id)){
             throw new RuntimeException("Monitor #" + id + " não encontrado");
         }
+
+        monitorRepository.deleteById(id);
     }
 
     //metodo auxiliar
