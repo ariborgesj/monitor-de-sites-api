@@ -167,7 +167,7 @@ Os testes de integração usam Testcontainers, então o Docker precisa estar em 
 
 ## Roadmap
 
-- [ ] CRUD de monitores em memória, com Swagger UI
+- [x] CRUD de monitores em memória, com Swagger UI
 - [ ] PostgreSQL, Flyway e JPA
 - [ ] Validação, tratamento de erros e códigos no Swagger
 - [ ] Verificação com cliente HTTP
