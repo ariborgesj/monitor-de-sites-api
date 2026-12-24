@@ -8,10 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
-
-import static sun.reflect.misc.FieldUtil.getField;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler{
