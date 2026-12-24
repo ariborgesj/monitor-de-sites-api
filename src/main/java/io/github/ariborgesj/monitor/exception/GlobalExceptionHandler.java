@@ -11,7 +11,7 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler{
     @ExceptionHandler(MonitorNaoEncontradoException.class)
-    public ResponseEntity<ErroResponse> monitorNaoEncontrado(MonitorNaoEncontradoException ex){
+    public ResponseEntity<ErroResponse> tratarNaoEncontrado(MonitorNaoEncontradoException ex){
         ErroResponse erro = new ErroResponse(
                 Instant.now(),
                 404,
@@ -23,7 +23,7 @@ public class GlobalExceptionHandler{
     }
 
     @ExceptionHandler(ConflitoException.class)
-    public ResponseEntity<ErroResponse> monitorJaExiste(ConflitoException ex){
+    public ResponseEntity<ErroResponse> tratarConflito(ConflitoException ex){
         ErroResponse erro = new ErroResponse(
                 Instant.now(),
                 409,
@@ -34,5 +34,5 @@ public class GlobalExceptionHandler{
         return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
     }
 
-    @
+
 }
