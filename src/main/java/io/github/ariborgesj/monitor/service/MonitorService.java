@@ -3,7 +3,7 @@ package io.github.ariborgesj.monitor.service;
 import io.github.ariborgesj.monitor.dto.AtualizarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.CriarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.MonitorResponse;
-import io.github.ariborgesj.monitor.exception.MonitorNaoEncontrado;
+import io.github.ariborgesj.monitor.exception.MonitorNaoEncontradoException;
 import io.github.ariborgesj.monitor.model.Monitor;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
 import org.springframework.data.domain.Sort;
@@ -44,13 +44,13 @@ public class MonitorService{
 
     public MonitorResponse buscarPorId(Long id){
         Monitor monitor = monitorRepository.findById(id)
-                .orElseThrow(() -> new MonitorNaoEncontrado("Monitor #" + id + " não encontrado"));
+                .orElseThrow(() -> new MonitorNaoEncontradoException("Monitor #" + id + " não encontrado"));
         return toResponse(monitor);
     }
 
     public MonitorResponse atualizar(Long id, AtualizarMonitorRequest request){
         Monitor monitor = monitorRepository.findById(id)
-                .orElseThrow(() -> new MonitorNaoEncontrado("Monitor #" + id + " não encontrado"));
+                .orElseThrow(() -> new MonitorNaoEncontradoException("Monitor #" + id + " não encontrado"));
 
         monitor.setNome(request.nome());
         monitor.setUrl(request.url());
@@ -65,7 +65,7 @@ public class MonitorService{
 
     public void deletar(Long id){
         if(!monitorRepository.existsById(id)){
-            throw new MonitorNaoEncontrado("Monitor #" + id + " não encontrado");
+            throw new MonitorNaoEncontradoException("Monitor #" + id + " não encontrado");
         }
 
         monitorRepository.deleteById(id);
