@@ -33,4 +33,16 @@ public class VerificadorHttpTest{
         assertTrue(resultado.statusHttp() >= 300 && resultado.statusHttp() < 400);
         assertNotNull(resultado.erro());
     }
+
+    @Test
+    void deveRetornarErroConexaoQuandoUrlInvalida(){
+        ResultadoCheck resultado = verificador.verificar(
+                "     https://google.com      ",
+                5
+        );
+
+        assertEquals(ResultadoVerificacao.ERRO_CONEXAO, resultado.resultado());
+        assertNull(resultado.statusHttp());
+        assertTrue(resultado.erro().contains("URL inválida"));
+    }
 }
