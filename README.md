@@ -170,7 +170,7 @@ Os testes de integração usam Testcontainers, então o Docker precisa estar em 
 - [x] CRUD de monitores em memória, com Swagger UI
 - [x] PostgreSQL, Flyway e JPA
 - [x] Validação, tratamento de erros e códigos no Swagger
-- [ ] Verificação com cliente HTTP
+- [x] Verificação com cliente HTTP
 - [ ] Agendador e histórico
 - [ ] Estados, alertas, transações e testes
 - [ ] Paralelismo e webhook assíncrono
