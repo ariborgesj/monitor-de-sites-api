@@ -26,13 +26,13 @@ public class VerificadorHttp{
         Instant inicio = Instant.now();
         long inicioNano = System.nanoTime();
 
-        HttpRequest requisicao = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .GET()
-                .timeout(Duration.ofSeconds(timeoutSegundos))
-                .build();
-
         try{
+            HttpRequest requisicao = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .GET()
+                    .timeout(Duration.ofSeconds(timeoutSegundos))
+                    .build();
+
             HttpResponse<Void> response = clienteHttp.send(
                     requisicao, 
                     HttpResponse.BodyHandlers.discarding());
