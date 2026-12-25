@@ -45,4 +45,16 @@ public class VerificadorHttpTest{
         assertNull(resultado.statusHttp());
         assertTrue(resultado.erro().contains("URL inválida"));
     }
+
+    @Test
+    void deveRetornarErroConexaoQuandoDominioNaoExiste(){
+        ResultadoCheck resultado = verificador.verificar(
+                "https://dominio-que-nao-existe-123.com",
+                5
+        );
+
+        assertEquals(ResultadoVerificacao.ERRO_CONEXAO, resultado.resultado());
+        assertNull(resultado.statusHttp());
+        assertNotNull(resultado.erro());
+    }
 }
