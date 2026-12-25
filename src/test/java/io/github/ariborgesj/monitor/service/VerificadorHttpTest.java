@@ -1,5 +1,24 @@
 package io.github.ariborgesj.monitor.service;
 
-public class VerificadorHttpTest{
+import io.github.ariborgesj.monitor.dto.ResultadoCheck;
+import io.github.ariborgesj.monitor.model.ResultadoVerificacao;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
+public class VerificadorHttpTest{
+    private final VerificadorHttp verificador = new VerificadorHttp();
+
+    @Test
+    void deveRetornarSucessoQuandoSiteResponde200(){
+        ResultadoCheck resultado = verificador.verificar(
+                "https://example.com",
+                5
+        );
+
+        assertEquals(ResultadoVerificacao.SUCESSO, resultado.resultado());
+        assertEquals(200, resultado.statusHttp());
+        assertNull(resultado.erro());
+        assertNotNull(resultado.verificadoEm());
+        assertTrue(resultado.latenciaMs() >= 0.0);
+    }
 }
