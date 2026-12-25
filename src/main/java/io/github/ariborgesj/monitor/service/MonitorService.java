@@ -21,8 +21,8 @@ public class MonitorService{
     public MonitorResponse criar(CriarMonitorRequest request){
         Monitor monitor = new Monitor();
 
-        monitor.setNome(request.nome());
-        monitor.setUrl(request.url());
+        monitor.setNome(request.nome().trim());
+        monitor.setUrl(request.url().trim());
         monitor.setIntervaloSegundos(request.intervaloSegundos() == null ? 60 : request.intervaloSegundos());
         monitor.setTimeoutSegundos(request.timeoutSegundos() == null ? 5 : request.timeoutSegundos());
         monitor.setLimiteFalhas(request.limiteFalhas() == null ? 3 : request.limiteFalhas());
@@ -52,8 +52,8 @@ public class MonitorService{
         Monitor monitor = monitorRepository.findById(id)
                 .orElseThrow(() -> new MonitorNaoEncontradoException("Monitor #" + id + " não encontrado"));
 
-        monitor.setNome(request.nome());
-        monitor.setUrl(request.url());
+        monitor.setNome(request.nome().trim());
+        monitor.setUrl(request.url().trim());
         monitor.setIntervaloSegundos(request.intervaloSegundos());
         monitor.setTimeoutSegundos(request.timeoutSegundos());
         monitor.setLimiteFalhas(request.limiteFalhas());
