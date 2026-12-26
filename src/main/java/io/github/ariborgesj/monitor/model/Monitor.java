@@ -30,6 +30,18 @@ public class Monitor{
         this.criadoEm = Instant.now();
     }
 
+    public void registrarSucesso(Instant verificadoEm){
+        this.ultimaVerificacaoEm = verificadoEm;
+        this.setFalhasConsecutivas(0);
+        this.setEstado(EstadoMonitor.ONLINE);
+    }
+
+    public void registrarFalha(Instant verificadoEm){
+        this.ultimaVerificacaoEm = verificadoEm;
+        this.setFalhasConsecutivas(this.getFalhasConsecutivas() + 1);
+        if(this.getFalhasConsecutivas() >= this.getLimiteFalhas()) this.setEstado(EstadoMonitor.OFFLINE);
+    }
+
     public Long getId(){
         return id;
     }
