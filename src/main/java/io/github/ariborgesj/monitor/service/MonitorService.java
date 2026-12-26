@@ -46,20 +46,21 @@ public class MonitorService{
                 .toList();
     }
 
-    //TODO
     public List<VerificacaoResponse> listarVerificacoes(Long monitorId, int limite){
-
+        if(!monitorRepository.existsById(monitorId)){
+            throw new MonitorNaoEncontradoException("Monitor #" + monitorId + " não encontrado");
+        }
     }
 
-    public MonitorResponse buscarPorId(Long id){
-        Monitor monitor = monitorRepository.findById(id)
-                .orElseThrow(() -> new MonitorNaoEncontradoException("Monitor #" + id + " não encontrado"));
+    public MonitorResponse buscarPorId(Long monitorId){
+        Monitor monitor = monitorRepository.findById(monitorId)
+                .orElseThrow(() -> new MonitorNaoEncontradoException("Monitor #" + monitorId + " não encontrado"));
         return toResponse(monitor);
     }
 
-    public MonitorResponse atualizar(Long id, AtualizarMonitorRequest request){
-        Monitor monitor = monitorRepository.findById(id)
-                .orElseThrow(() -> new MonitorNaoEncontradoException("Monitor #" + id + " não encontrado"));
+    public MonitorResponse atualizar(Long monitorId, AtualizarMonitorRequest request){
+        Monitor monitor = monitorRepository.findById(monitorId)
+                .orElseThrow(() -> new MonitorNaoEncontradoException("Monitor #" + monitorId + " não encontrado"));
 
         monitor.setNome(request.nome().trim());
         monitor.setUrl(request.url().trim());
@@ -72,15 +73,14 @@ public class MonitorService{
         return toResponse(monitorSalvo);
     }
 
-    public void deletar(Long id){
-        if(!monitorRepository.existsById(id)){
-            throw new MonitorNaoEncontradoException("Monitor #" + id + " não encontrado");
+    public void deletar(Long monitorId){
+        if(!monitorRepository.existsById(monitorId)){
+            throw new MonitorNaoEncontradoException("Monitor #" + monitorId + " não encontrado");
         }
 
-        monitorRepository.deleteById(id);
+        monitorRepository.deleteById(monitorId);
     }
 
-    //metodo auxiliar
     private MonitorResponse toResponse(Monitor monitor){
         return new MonitorResponse(
                 monitor.getId(),
