@@ -8,6 +8,7 @@ import io.github.ariborgesj.monitor.exception.MonitorNaoEncontradoException;
 import io.github.ariborgesj.monitor.model.Monitor;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
 import io.github.ariborgesj.monitor.repository.VerificacaoRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -36,13 +37,13 @@ public class MonitorService{
         }
 
         Monitor monitorSalvo = monitorRepository.save(monitor);
-        return toResponse(monitorSalvo);
+        return monitorToResponse(monitorSalvo);
     }
 
     public List<MonitorResponse> listarTodos(){
         return monitorRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
                 .stream()
-                .map(this::toResponse)
+                .map(this::monitorToResponse)
                 .toList();
     }
 
@@ -50,12 +51,17 @@ public class MonitorService{
         if(!monitorRepository.existsById(monitorId)){
             throw new MonitorNaoEncontradoException("Monitor #" + monitorId + " não encontrado");
         }
+
+        return verificacaoRepository.findByMonitorIdOrderByVerificadoEmDesc(monitorId, PageRequest.of(0, limite))
+                .stream()
+                .map(this::)
+                .toList();
     }
 
     public MonitorResponse buscarPorId(Long monitorId){
         Monitor monitor = monitorRepository.findById(monitorId)
                 .orElseThrow(() -> new MonitorNaoEncontradoException("Monitor #" + monitorId + " não encontrado"));
-        return toResponse(monitor);
+        return monitorToResponse(monitor);
     }
 
     public MonitorResponse atualizar(Long monitorId, AtualizarMonitorRequest request){
@@ -70,7 +76,7 @@ public class MonitorService{
         monitor.setAtivo(request.ativo());
 
         Monitor monitorSalvo = monitorRepository.save(monitor);
-        return toResponse(monitorSalvo);
+        return monitorToResponse(monitorSalvo);
     }
 
     public void deletar(Long monitorId){
@@ -81,7 +87,7 @@ public class MonitorService{
         monitorRepository.deleteById(monitorId);
     }
 
-    private MonitorResponse toResponse(Monitor monitor){
+    private MonitorResponse monitorToResponse(Monitor monitor){
         return new MonitorResponse(
                 monitor.getId(),
                 monitor.getNome(),
@@ -95,4 +101,6 @@ public class MonitorService{
                 monitor.getCriadoEm(),
                 monitor.getUltimaVerificacaoEm());
     }
+
+    private VerificacaoResponse
 }
