@@ -12,6 +12,7 @@ public class Verificacao{
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "monitor_id", nullable = false)
     private Monitor monitor;
+    @Enumerated(EnumType.STRING)
     private ResultadoVerificacao resultado;
     private Integer statusHttp;
     private long latenciaMs;
