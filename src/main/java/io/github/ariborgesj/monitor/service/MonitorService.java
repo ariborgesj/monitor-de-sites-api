@@ -6,6 +6,7 @@ import io.github.ariborgesj.monitor.dto.MonitorResponse;
 import io.github.ariborgesj.monitor.dto.VerificacaoResponse;
 import io.github.ariborgesj.monitor.exception.MonitorNaoEncontradoException;
 import io.github.ariborgesj.monitor.model.Monitor;
+import io.github.ariborgesj.monitor.model.Verificacao;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
 import io.github.ariborgesj.monitor.repository.VerificacaoRepository;
 import org.springframework.data.domain.PageRequest;
@@ -54,7 +55,7 @@ public class MonitorService{
 
         return verificacaoRepository.findByMonitorIdOrderByVerificadoEmDesc(monitorId, PageRequest.of(0, limite))
                 .stream()
-                .map(this::)
+                .map(this::verificacaoToResponse)
                 .toList();
     }
 
@@ -99,8 +100,18 @@ public class MonitorService{
                 monitor.getEstado(),
                 monitor.getFalhasConsecutivas(),
                 monitor.getCriadoEm(),
-                monitor.getUltimaVerificacaoEm());
+                monitor.getUltimaVerificacaoEm()
+        );
     }
 
-    private VerificacaoResponse
+    private VerificacaoResponse verificacaoToResponse(Verificacao verificacao){
+        return new VerificacaoResponse(
+                verificacao.getId(),
+                verificacao.getResultado(),
+                verificacao.getStatusHttp(),
+                verificacao.getLatenciaMs(),
+                verificacao.getErro(),
+                verificacao.getVerificadoEm()
+        );
+    }
 }
