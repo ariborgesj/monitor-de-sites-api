@@ -50,9 +50,9 @@ public class AgendadorVerificacoes{
         verificacaoRepository.save(verificacao);
 
         if(resultado.resultado() == ResultadoVerificacao.SUCESSO){
-            m.registrarSucesso(m.getUltimaVerificacaoEm());
+            m.registrarSucesso(resultado.verificadoEm());
         }
-        else m.registrarFalha(m.getUltimaVerificacaoEm());
+        else m.registrarFalha(resultado.verificadoEm());
 
         monitorRepository.save(m);
     }
