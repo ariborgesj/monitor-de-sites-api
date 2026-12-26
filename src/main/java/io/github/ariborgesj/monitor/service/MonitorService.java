@@ -48,7 +48,7 @@ public class MonitorService{
                 .toList();
     }
 
-    public List<VerificacaoResponse> listarVerificacoes(Long monitorId, int limite){
+    public List<VerificacaoResponse> listarVerificados(Long monitorId, int limite){
         if(!monitorRepository.existsById(monitorId)){
             throw new MonitorNaoEncontradoException("Monitor #" + monitorId + " não encontrado");
         }
