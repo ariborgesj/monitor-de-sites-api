@@ -1,7 +1,6 @@
 package io.github.ariborgesj.monitor.service;
 
 import io.github.ariborgesj.monitor.dto.ResultadoCheck;
-import io.github.ariborgesj.monitor.model.EstadoMonitor;
 import io.github.ariborgesj.monitor.model.Monitor;
 import io.github.ariborgesj.monitor.model.ResultadoVerificacao;
 import io.github.ariborgesj.monitor.model.Verificacao;
@@ -50,16 +49,10 @@ public class AgendadorVerificacoes{
 
         verificacaoRepository.save(verificacao);
 
-        m.setUltimaVerificacaoEm(resultado.verificadoEm());
-
         if(resultado.resultado() == ResultadoVerificacao.SUCESSO){
-            m.setFalhasConsecutivas(0);
-            m.setEstado(EstadoMonitor.ONLINE);
-        }else{
-            m.setFalhasConsecutivas(m.getFalhasConsecutivas() + 1);
-
-            if(m.getFalhasConsecutivas() >= m.getLimiteFalhas()) m.setEstado(EstadoMonitor.OFFLINE);
+            m.registrarSucesso(m.getUltimaVerificacaoEm());
         }
+        else m.registrarFalha(m.getUltimaVerificacaoEm());
 
         monitorRepository.save(m);
     }
