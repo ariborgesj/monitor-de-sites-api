@@ -14,7 +14,7 @@ public class Verificacao{
     private Monitor monitor;
     private ResultadoVerificacao resultado;
     private Integer statusHttp;
-    private Long latenciaMs;
+    private long latenciaMs;
     private String erro;
     private Instant verificadoEm;
 
@@ -53,11 +53,11 @@ public class Verificacao{
         this.statusHttp = statusHttp;
     }
 
-    public Long getLatenciaMs(){
+    public long getLatenciaMs(){
         return latenciaMs;
     }
 
-    public void setLatenciaMs(Long latenciaMs){
+    public void setLatenciaMs(long latenciaMs){
         this.latenciaMs = latenciaMs;
     }
 
