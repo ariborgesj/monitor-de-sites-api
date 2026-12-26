@@ -3,6 +3,7 @@ package io.github.ariborgesj.monitor.controller;
 import io.github.ariborgesj.monitor.dto.AtualizarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.CriarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.MonitorResponse;
+import io.github.ariborgesj.monitor.dto.VerificacaoResponse;
 import io.github.ariborgesj.monitor.service.MonitorService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,11 @@ public class MonitorController{
     @GetMapping
     public List<MonitorResponse> listarTodos(){
         return monitorService.listarTodos();
+    }
+
+    @GetMapping("/{id}/verificacoes")
+    public List<VerificacaoResponse> listarVerificados(@PathVariable Long id, @RequestParam(defaultValue = "20") int limite){
+        return monitorService.listarVerificados(id, limite);
     }
 
     @GetMapping("/{id}")
