@@ -21,6 +21,16 @@ public class Verificacao{
     public Verificacao(){
     }
 
+    public Verificacao(Monitor monitor, ResultadoVerificacao resultado, Integer statusHttp,
+                       long latenciaMs, String erro, Instant verificadoEm){
+        this.monitor = monitor;
+        this.resultado = resultado;
+        this.statusHttp = statusHttp;
+        this.latenciaMs = latenciaMs;
+        this.erro = erro;
+        this.verificadoEm = verificadoEm;
+    }
+
     public Long getId(){
         return id;
     }
