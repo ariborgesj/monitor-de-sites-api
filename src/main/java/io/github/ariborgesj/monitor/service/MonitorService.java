@@ -3,6 +3,7 @@ package io.github.ariborgesj.monitor.service;
 import io.github.ariborgesj.monitor.dto.AtualizarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.CriarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.MonitorResponse;
+import io.github.ariborgesj.monitor.dto.VerificacaoResponse;
 import io.github.ariborgesj.monitor.exception.MonitorNaoEncontradoException;
 import io.github.ariborgesj.monitor.model.Monitor;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
@@ -40,6 +41,10 @@ public class MonitorService{
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    public List<VerificacaoResponse> listarVerificacoes(Long monitorId, int limite){
+
     }
 
     public MonitorResponse buscarPorId(Long id){
