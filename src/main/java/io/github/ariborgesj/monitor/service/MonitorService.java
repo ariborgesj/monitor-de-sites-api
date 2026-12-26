@@ -7,6 +7,7 @@ import io.github.ariborgesj.monitor.dto.VerificacaoResponse;
 import io.github.ariborgesj.monitor.exception.MonitorNaoEncontradoException;
 import io.github.ariborgesj.monitor.model.Monitor;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
+import io.github.ariborgesj.monitor.repository.VerificacaoRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -14,9 +15,11 @@ import java.util.List;
 @Service
 public class MonitorService{
     private final MonitorRepository monitorRepository;
+    private final VerificacaoRepository verificacaoRepository;
 
-    public MonitorService(MonitorRepository monitorRepository){
+    public MonitorService(MonitorRepository monitorRepository, VerificacaoRepository verificacaoRepository){
         this.monitorRepository = monitorRepository;
+        this.verificacaoRepository = verificacaoRepository;
     }
 
     public MonitorResponse criar(CriarMonitorRequest request){
@@ -43,6 +46,7 @@ public class MonitorService{
                 .toList();
     }
 
+    //TODO
     public List<VerificacaoResponse> listarVerificacoes(Long monitorId, int limite){
 
     }
