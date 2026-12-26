@@ -78,7 +78,7 @@ public class Monitor{
         this.limiteFalhas = limiteFalhas;
     }
 
-    public Boolean isAtivo(){
+    public Boolean getAtivo(){
         return ativo;
     }
 

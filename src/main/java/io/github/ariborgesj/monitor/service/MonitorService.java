@@ -80,7 +80,7 @@ public class MonitorService{
                 monitor.getIntervaloSegundos(),
                 monitor.getTimeoutSegundos(),
                 monitor.getLimiteFalhas(),
-                monitor.isAtivo(),
+                monitor.getAtivo(),
                 monitor.getEstado(),
                 monitor.getFalhasConsecutivas(),
                 monitor.getCriadoEm(),
