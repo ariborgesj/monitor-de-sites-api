@@ -6,12 +6,16 @@ import io.github.ariborgesj.monitor.dto.MonitorResponse;
 import io.github.ariborgesj.monitor.dto.VerificacaoResponse;
 import io.github.ariborgesj.monitor.service.MonitorService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@Validated
 @RequestMapping("/monitores")
 public class MonitorController{
     private final MonitorService monitorService;
@@ -32,7 +36,9 @@ public class MonitorController{
     }
 
     @GetMapping("/{id}/verificacoes")
-    public List<VerificacaoResponse> listarVerificados(@PathVariable Long id, @RequestParam(defaultValue = "20") int limite){
+    public List<VerificacaoResponse> listarVerificados(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "20")@Min(1) @Max(100) int limite){
         return monitorService.listarVerificados(id, limite);
     }
 
