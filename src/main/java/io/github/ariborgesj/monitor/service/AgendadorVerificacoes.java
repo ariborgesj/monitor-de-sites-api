@@ -30,10 +30,10 @@ public class AgendadorVerificacoes{
                 .filter(monitor -> Boolean.TRUE.equals(monitor.getAtivo()))
                 .filter(monitor -> monitor.getUltimaVerificacaoEm() == null
                         || Duration.between(monitor.getUltimaVerificacaoEm(), Instant.now()).getSeconds() >= monitor.getIntervaloSegundos())
-                .forEach(this::verificarEProcessar);
+                .forEach(this::executarVerificacao);
     }
 
-    private void verificarEProcessar(Monitor m){
+    private void executarVerificacao(Monitor m){
         ResultadoCheck resultado = verificadorHttp.verificar(m.getUrl(), m.getTimeoutSegundos());
         processadorTransacaoService.processarResultado(m.getId(), resultado);
     }
