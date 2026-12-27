@@ -1,14 +1,20 @@
 package io.github.ariborgesj.monitor.model;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class MonitorTest{
+    private Monitor monitor;
+
+    @BeforeEach
+    void setUp(){
+        monitor = new Monitor();
+    }
+
     @Test
     void deveMudarEstadoEZerarFalhas(){
-        Monitor monitor = new Monitor();
-
         monitor.setEstado(EstadoMonitor.DESCONHECIDO);
         monitor.setFalhasConsecutivas(3);
 
@@ -18,8 +24,10 @@ public class MonitorTest{
         assertEquals(0, monitor.getFalhasConsecutivas());
     }
 
-    //@Test
+    @Test
+    void deveAumentarContagemFalhasConsecutivas(){
 
+    }
 
     //@Test
 
