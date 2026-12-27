@@ -8,6 +8,8 @@ import io.github.ariborgesj.monitor.repository.VerificacaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+
 @Service
 public class ProcessadorTransacaoService{
     private final MonitorRepository monitorRepository;
@@ -35,26 +37,12 @@ public class ProcessadorTransacaoService{
         if(resultado.resultado() == ResultadoVerificacao.SUCESSO){
             monitor.registrarSucesso();
             if(estadoAnterior == EstadoMonitor.OFFLINE){
-                alertaRepository.save(new Alerta(
-                        monitor.getId(),
-                        monitor.getNome(),
-                        monitor.getUrl(),
-                        TipoAlerta.RECUPERACAO,
-                        resultado.verificadoEm(),
-                        StatusEnvio.NAO_CONFIGURADO
-                ));
+                emitirAlerta(monitor, TipoAlerta.RECUPERACAO, resultado.verificadoEm());
             }
         }else{
             monitor.registrarFalha();
             if(estadoAnterior != EstadoMonitor.OFFLINE && monitor.getEstado() == EstadoMonitor.OFFLINE){
-                alertaRepository.save(new Alerta(
-                        monitor.getId(),
-                        monitor.getNome(),
-                        monitor.getUrl(),
-                        TipoAlerta.QUEDA,
-                        resultado.verificadoEm(),
-                        StatusEnvio.NAO_CONFIGURADO
-                ));
+                emitirAlerta(monitor, TipoAlerta.QUEDA, resultado.verificadoEm());
             }
         }
 
@@ -71,5 +59,17 @@ public class ProcessadorTransacaoService{
                 resultado.verificadoEm()
         );
         verificacaoRepository.save(verificacao);
+    }
+
+    private void emitirAlerta(Monitor monitor, TipoAlerta tipo, Instant verificadoEm){
+        Alerta alerta = new Alerta(
+                monitor.getId(),
+                monitor.getNome(),
+                monitor.getUrl(),
+                tipo,
+                verificadoEm,
+                StatusEnvio.NAO_CONFIGURADO
+        );
+        alertaRepository.save(alerta);
     }
 }
