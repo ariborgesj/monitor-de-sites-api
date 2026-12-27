@@ -7,7 +7,6 @@ import io.github.ariborgesj.monitor.model.Verificacao;
 import io.github.ariborgesj.monitor.repository.AlertaRepository;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
 import io.github.ariborgesj.monitor.repository.VerificacaoRepository;
-import jakarta.transaction.Transactional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import java.time.Duration;
