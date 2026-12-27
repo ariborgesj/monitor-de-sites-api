@@ -26,14 +26,7 @@ public class ProcessadorTransacaoService{
         Monitor monitor = monitorRepository.findById(monitorId).orElse(null);
         if(monitor == null) return;
 
-        verificacaoRepository.save(new Verificacao(
-                monitor,
-                resultado.resultado(),
-                resultado.statusHttp(),
-                resultado.latenciaMs(),
-                resultado.erro(),
-                resultado.verificadoEm()
-        ));
+        registrarVerificacao(monitor, resultado);
 
         EstadoMonitor estadoAnterior = monitor.getEstado();
 
@@ -66,5 +59,17 @@ public class ProcessadorTransacaoService{
         }
 
         monitorRepository.save(monitor);
+    }
+
+    private void registrarVerificacao(Monitor monitor, ResultadoCheck resultado){
+        Verificacao verificacao = new Verificacao(
+                monitor,
+                resultado.resultado(),
+                resultado.statusHttp(),
+                resultado.latenciaMs(),
+                resultado.erro(),
+                resultado.verificadoEm()
+        );
+        verificacaoRepository.save(verificacao);
     }
 }
