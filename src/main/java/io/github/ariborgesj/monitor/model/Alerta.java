@@ -20,6 +20,16 @@ public class Alerta{
     public Alerta(){
     }
 
+    public Alerta(Long monitorId, String nomeMonitor, String url,
+                  TipoAlerta tipo, Instant criadoEm, StatusEnvio statusEnvio){
+        this.monitorId = monitorId;
+        this.nomeMonitor = nomeMonitor;
+        this.url = url;
+        this.tipo = tipo;
+        this.criadoEm = criadoEm;
+        this.statusEnvio = statusEnvio;
+    }
+
     public Long getId(){
         return id;
     }
