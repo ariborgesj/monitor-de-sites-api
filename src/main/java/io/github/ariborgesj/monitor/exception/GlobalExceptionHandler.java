@@ -5,9 +5,12 @@ import io.github.ariborgesj.monitor.dto.ErroResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+
 import java.time.Instant;
 import java.util.List;
 
@@ -67,7 +70,25 @@ public class GlobalExceptionHandler{
                 "Dados inválidos",
                 campos
         );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+    }
 
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ErroResponse> tratarValidacaoDeLimite(HandlerMethodValidationException ex){
+        List<CampoErro> campos = ex.getParameterValidationResults().stream()
+                .map(resultado -> new CampoErro(
+                        resultado.getMethodParameter().getParameterName(),
+                        resultado.getResolvableErrors().getFirst().getDefaultMessage()
+                ))
+                .toList();
+
+        ErroResponse erro = new ErroResponse(
+                Instant.now(),
+                400,
+                "Bad Request",
+                "Dados inválidos",
+                campos
+        );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
     }
 }
