@@ -39,7 +39,7 @@ public class ProcessadorTransacaoService{
             if(estadoAnterior == EstadoMonitor.OFFLINE){
                 emitirAlerta(monitor, TipoAlerta.RECUPERACAO, resultado.verificadoEm());
             }
-        }else{
+        } else {
             monitor.registrarFalha();
             if(estadoAnterior != EstadoMonitor.OFFLINE && monitor.getEstado() == EstadoMonitor.OFFLINE){
                 emitirAlerta(monitor, TipoAlerta.QUEDA, resultado.verificadoEm());
