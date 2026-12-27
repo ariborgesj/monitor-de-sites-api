@@ -4,8 +4,10 @@ import io.github.ariborgesj.monitor.dto.ResultadoCheck;
 import io.github.ariborgesj.monitor.model.Monitor;
 import io.github.ariborgesj.monitor.model.ResultadoVerificacao;
 import io.github.ariborgesj.monitor.model.Verificacao;
+import io.github.ariborgesj.monitor.repository.AlertaRepository;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
 import io.github.ariborgesj.monitor.repository.VerificacaoRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import java.time.Duration;
@@ -16,11 +18,14 @@ import java.util.List;
 public class AgendadorVerificacoes{
     private final MonitorRepository monitorRepository;
     private final VerificacaoRepository verificacaoRepository;
+    private final AlertaRepository alertaRepository;
     private final VerificadorHttp verificadorHttp;
 
-    public AgendadorVerificacoes(MonitorRepository monitorRepository, VerificacaoRepository verificacaoRepository, VerificadorHttp verificadorHttp){
+    public AgendadorVerificacoes(MonitorRepository monitorRepository, VerificacaoRepository verificacaoRepository,
+                                 AlertaRepository alertaRepository, VerificadorHttp verificadorHttp){
         this.monitorRepository = monitorRepository;
         this.verificacaoRepository = verificacaoRepository;
+        this.alertaRepository = alertaRepository;
         this.verificadorHttp = verificadorHttp;
     }
 
