@@ -1,15 +1,12 @@
 package io.github.ariborgesj.monitor.service;
 
 import io.github.ariborgesj.monitor.dto.ResultadoCheck;
-import io.github.ariborgesj.monitor.model.EstadoMonitor;
-import io.github.ariborgesj.monitor.model.Monitor;
-import io.github.ariborgesj.monitor.model.ResultadoVerificacao;
-import io.github.ariborgesj.monitor.model.Verificacao;
+import io.github.ariborgesj.monitor.model.*;
 import io.github.ariborgesj.monitor.repository.AlertaRepository;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
 import io.github.ariborgesj.monitor.repository.VerificacaoRepository;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ProcessadorTransacaoService{
@@ -27,6 +24,7 @@ public class ProcessadorTransacaoService{
     @Transactional
     public void processarResultado(Long monitorId, ResultadoCheck resultado){
         Monitor monitor = monitorRepository.findById(monitorId).orElse(null);
+        if(monitor == null) return;
 
         verificacaoRepository.save(new Verificacao(
                 monitor,
@@ -37,6 +35,36 @@ public class ProcessadorTransacaoService{
                 resultado.verificadoEm()
         ));
 
+        EstadoMonitor estadoAnterior = monitor.getEstado();
 
+        monitor.setUltimaVerificacaoEm(resultado.verificadoEm());
+
+        if(resultado.resultado() == ResultadoVerificacao.SUCESSO){
+            monitor.registrarSucesso();
+            if(estadoAnterior == EstadoMonitor.OFFLINE){
+                alertaRepository.save(new Alerta(
+                        monitor.getId(),
+                        monitor.getNome(),
+                        monitor.getUrl(),
+                        TipoAlerta.RECUPERACAO,
+                        resultado.verificadoEm(),
+                        StatusEnvio.NAO_CONFIGURADO
+                ));
+            }
+        }else{
+            monitor.registrarFalha();
+            if(estadoAnterior != EstadoMonitor.OFFLINE && monitor.getEstado() == EstadoMonitor.OFFLINE){
+                alertaRepository.save(new Alerta(
+                        monitor.getId(),
+                        monitor.getNome(),
+                        monitor.getUrl(),
+                        TipoAlerta.QUEDA,
+                        resultado.verificadoEm(),
+                        StatusEnvio.NAO_CONFIGURADO
+                ));
+            }
+        }
+
+        monitorRepository.save(monitor);
     }
 }
