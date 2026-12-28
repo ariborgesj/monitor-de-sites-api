@@ -1,9 +1,7 @@
 package io.github.ariborgesj.monitor.service;
 
 import io.github.ariborgesj.monitor.dto.ResultadoCheck;
-import io.github.ariborgesj.monitor.model.EstadoMonitor;
-import io.github.ariborgesj.monitor.model.Monitor;
-import io.github.ariborgesj.monitor.model.ResultadoVerificacao;
+import io.github.ariborgesj.monitor.model.*;
 import io.github.ariborgesj.monitor.repository.AlertaRepository;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
 import io.github.ariborgesj.monitor.repository.VerificacaoRepository;
@@ -13,8 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.Instant;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 public class ProcessarTransacaoServiceTest{
@@ -36,7 +36,8 @@ public class ProcessarTransacaoServiceTest{
 
     @Test
     void deveGerarAlertaDeQuedaApenasUmaVezAoAtingirLimiteDeFalhas(){
-        Monitor monitor = criarMonitorOnline("monitor teste", 2);
+        Monitor monitor = criarMonitorOnline();
+        //resultado qualquer
         ResultadoCheck resultado = criarResultadoCheckQualquer(ResultadoVerificacao.TIMEOUT);
 
         processadorTransacaoService.processarResultado(monitor.getId(), resultado);
@@ -47,15 +48,43 @@ public class ProcessarTransacaoServiceTest{
         assertEquals(3, verificacaoRepository.count());
     }
 
-    private Monitor criarMonitorOnline(String nome, int limiteFalhas){
+    @Test
+    void deveGerarAlertaDeRecuperacaoQuandoMonitorOfflineVoltarAoAr(){
+        Monitor monitor = criarMonitorOffline();
+        ResultadoCheck resultado = criarResultadoCheckQualquer(ResultadoVerificacao.SUCESSO);
+
+        processadorTransacaoService.processarResultado(monitor.getId(), resultado);
+
+        List<Alerta> alertas = alertaRepository.findAll();
+        Monitor atualizado = monitorRepository.findById(monitor.getId()).orElseThrow();
+
+        assertEquals(1, alertas.size());
+        assertEquals(TipoAlerta.RECUPERACAO, alertas.getFirst().getTipo());
+        assertEquals(EstadoMonitor.ONLINE, atualizado.getEstado());
+    }
+
+    private Monitor criarMonitorOnline(){
         Monitor monitor = new Monitor();
 
-        monitor.setNome(nome);
+        monitor.setNome("Monitor Teste");
         monitor.setUrl("https://example.com");
         monitor.setIntervaloSegundos(10);
         monitor.setTimeoutSegundos(5);
         monitor.setEstado(EstadoMonitor.ONLINE);
-        monitor.setLimiteFalhas(limiteFalhas);
+        monitor.setLimiteFalhas(2);
+
+        return monitorRepository.save(monitor);
+    }
+
+    private Monitor criarMonitorOffline(){
+        Monitor monitor = new Monitor();
+
+        monitor.setNome("Monitor Teste");
+        monitor.setUrl("https://example.com");
+        monitor.setIntervaloSegundos(10);
+        monitor.setTimeoutSegundos(5);
+        monitor.setEstado(EstadoMonitor.OFFLINE);
+        monitor.setLimiteFalhas(3);
 
         return monitorRepository.save(monitor);
     }
