@@ -26,7 +26,15 @@ public class MonitorTest{
 
     @Test
     void deveAumentarContagemFalhasConsecutivas(){
+        monitor.setEstado(EstadoMonitor.ONLINE);
+        monitor.setFalhasConsecutivas(0);
+        monitor.setLimiteFalhas(3);
 
+        monitor.registrarFalha();
+        monitor.registrarFalha();
+
+        assertEquals(EstadoMonitor.ONLINE, monitor.getEstado());
+        assertEquals(2, monitor.getFalhasConsecutivas());
     }
 
     //@Test
