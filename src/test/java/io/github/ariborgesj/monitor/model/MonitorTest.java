@@ -51,5 +51,14 @@ public class MonitorTest{
         assertEquals(3, monitor.getFalhasConsecutivas());
     }
 
-   // @Test
+   @Test
+    void deveMudarParaOnlineEZerarFalhaAoRegistrarSucessoSeMonitorTiverOffline(){
+       monitor.setEstado(EstadoMonitor.OFFLINE);
+       monitor.setFalhasConsecutivas(3);
+
+       monitor.registrarSucesso();
+
+       assertEquals(EstadoMonitor.ONLINE, monitor.getEstado());
+       assertEquals(0, monitor.getFalhasConsecutivas());
+   }
 }
