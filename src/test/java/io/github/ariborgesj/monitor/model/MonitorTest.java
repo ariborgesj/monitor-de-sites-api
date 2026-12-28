@@ -38,8 +38,17 @@ public class MonitorTest{
     }
 
     @Test
-    void deveFicarOfflineApos3Falhas(){
+    void deveMudarParaOfflineAoAtingirLimiteDeFalhas(){
+        monitor.setEstado(EstadoMonitor.ONLINE);
+        monitor.setFalhasConsecutivas(0);
+        monitor.setLimiteFalhas(3);
 
+        monitor.registrarFalha();
+        monitor.registrarFalha();
+        monitor.registrarFalha();
+
+        assertEquals(EstadoMonitor.OFFLINE, monitor.getEstado());
+        assertEquals(3, monitor.getFalhasConsecutivas());
     }
 
    // @Test
