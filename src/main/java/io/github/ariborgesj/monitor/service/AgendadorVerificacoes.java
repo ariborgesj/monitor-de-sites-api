@@ -38,7 +38,7 @@ public class AgendadorVerificacoes{
         monitores.stream()
                 .filter(monitor -> Boolean.TRUE.equals(monitor.getAtivo()))
                 .filter(monitor -> prontoParaVerificar(monitor, Instant.now()))
-                .forEach(this::agendar);
+                .forEach(this::iniciarVerificacao);
     }
 
     private boolean prontoParaVerificar(Monitor m, Instant agora){
@@ -48,7 +48,7 @@ public class AgendadorVerificacoes{
         return segundosDecorridos >= m.getIntervaloSegundos();
     }
 
-    private void agendar(Monitor m){
+    private void iniciarVerificacao(Monitor m){
         if(!emExecucao.add(m.getId())) return;
 
         executorVerificacoes.execute(() -> {
