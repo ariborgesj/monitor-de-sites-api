@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 
 @Service
@@ -16,6 +18,7 @@ public class AgendadorVerificacoes{
     private final VerificadorHttp verificadorHttp;
     private final ProcessadorTransacaoService processadorTransacaoService;
     private final Executor executorVerificacoes;
+    private final Set<Long> emExecucao = ConcurrentHashMap.newKeySet();
 
     public AgendadorVerificacoes(MonitorRepository monitorRepository,
                                  VerificadorHttp verificadorHttp,
