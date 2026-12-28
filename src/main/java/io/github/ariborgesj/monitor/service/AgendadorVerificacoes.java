@@ -20,10 +20,11 @@ public class AgendadorVerificacoes{
     private final Executor executorVerificacoes;
     private final Set<Long> emExecucao = ConcurrentHashMap.newKeySet();
 
-    public AgendadorVerificacoes(MonitorRepository monitorRepository,
-                                 VerificadorHttp verificadorHttp,
-                                 ProcessadorTransacaoService processadorTransacaoService,
-                                 Executor executorVerificacoes){
+    public AgendadorVerificacoes(
+            MonitorRepository monitorRepository,
+            VerificadorHttp verificadorHttp,
+            ProcessadorTransacaoService processadorTransacaoService,
+            Executor executorVerificacoes){
         this.monitorRepository = monitorRepository;
         this.verificadorHttp = verificadorHttp;
         this.processadorTransacaoService = processadorTransacaoService;
@@ -36,9 +37,27 @@ public class AgendadorVerificacoes{
 
         monitores.stream()
                 .filter(monitor -> Boolean.TRUE.equals(monitor.getAtivo()))
-                .filter(monitor -> monitor.getUltimaVerificacaoEm() == null
-                        || Duration.between(monitor.getUltimaVerificacaoEm(), Instant.now()).getSeconds() >= monitor.getIntervaloSegundos())
-                .forEach(this::executarVerificacao);
+                .filter(monitor -> prontoParaVerificar(monitor, Instant.now()))
+                .forEach(this::agendar);
+    }
+
+    private boolean prontoParaVerificar(Monitor m, Instant agora){
+        if(m.getUltimaVerificacaoEm() == null) return true;
+
+        long segundosDecorridos = Duration.between(m.getUltimaVerificacaoEm(), agora).getSeconds();
+        return segundosDecorridos >= m.getIntervaloSegundos();
+    }
+
+    private void agendar(Monitor m){
+        if(!emExecucao.add(m.getId())) return;
+
+        executorVerificacoes.execute(() -> {
+            try{
+                executarVerificacao(m);
+            } finally {
+                emExecucao.remove(m.getId());
+            }
+        });
     }
 
     private void executarVerificacao(Monitor m){
