@@ -47,8 +47,6 @@ public class ProcessarTransacaoServiceTest{
         assertEquals(3, verificacaoRepository.count());
     }
 
-    //@Test
-
     private Monitor criarMonitorOnline(String nome, int limiteFalhas){
         Monitor monitor = new Monitor();
 
