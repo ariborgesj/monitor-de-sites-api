@@ -14,8 +14,19 @@ public class MonitorTest{
     }
 
     @Test
-    void deveMudarParaOnlineEZerarFalhaAoRegistrarSucesso(){
+    void deveMudarParaOnlineEZerarFalhaAoRegistrarSucessoQuandoDesconhecido(){
         monitor.setEstado(EstadoMonitor.DESCONHECIDO);
+        monitor.setFalhasConsecutivas(3);
+
+        monitor.registrarSucesso();
+
+        assertEquals(EstadoMonitor.ONLINE, monitor.getEstado());
+        assertEquals(0, monitor.getFalhasConsecutivas());
+    }
+
+    @Test
+    void deveMudarParaOnlineEZerarFalhaAoRegistrarSucessoQuandoOffline(){
+        monitor.setEstado(EstadoMonitor.OFFLINE);
         monitor.setFalhasConsecutivas(3);
 
         monitor.registrarSucesso();
@@ -50,15 +61,4 @@ public class MonitorTest{
         assertEquals(EstadoMonitor.OFFLINE, monitor.getEstado());
         assertEquals(3, monitor.getFalhasConsecutivas());
     }
-
-   @Test
-    void deveMudarParaOnlineEZerarFalhaAoRegistrarSucessoSeMonitorTiverOffline(){
-       monitor.setEstado(EstadoMonitor.OFFLINE);
-       monitor.setFalhasConsecutivas(3);
-
-       monitor.registrarSucesso();
-
-       assertEquals(EstadoMonitor.ONLINE, monitor.getEstado());
-       assertEquals(0, monitor.getFalhasConsecutivas());
-   }
 }
