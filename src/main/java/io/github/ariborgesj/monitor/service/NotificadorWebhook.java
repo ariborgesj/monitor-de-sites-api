@@ -15,7 +15,10 @@ public class NotificadorWebhook{
 
     public NotificadorWebhook(@Value("${monitor.webhook.url:}") String webhookUrl){
         this.webhookUrl = webhookUrl;
-        this.clienteHttp = clienteHttp.followRedirects(HttpClient.Redirect.NEVER).connectTimeout(Duration.ofSeconds(5));
+        this.clienteHttp = HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .connectTimeout(Duration.ofSeconds(5))
+                .build();
     }
 
 
