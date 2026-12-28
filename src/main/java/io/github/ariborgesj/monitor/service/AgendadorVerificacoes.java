@@ -8,18 +8,23 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 @Service
 public class AgendadorVerificacoes{
     private final MonitorRepository monitorRepository;
     private final VerificadorHttp verificadorHttp;
     private final ProcessadorTransacaoService processadorTransacaoService;
+    private final Executor executorVerificacoes;
 
-    public AgendadorVerificacoes(MonitorRepository monitorRepository, VerificadorHttp verificadorHttp,
-                                 ProcessadorTransacaoService processadorTransacaoService){
+    public AgendadorVerificacoes(MonitorRepository monitorRepository,
+                                 VerificadorHttp verificadorHttp,
+                                 ProcessadorTransacaoService processadorTransacaoService,
+                                 Executor executorVerificacoes){
         this.monitorRepository = monitorRepository;
         this.verificadorHttp = verificadorHttp;
         this.processadorTransacaoService = processadorTransacaoService;
+        this.executorVerificacoes = executorVerificacoes;
     }
 
     @Scheduled(fixedDelay = 5000)
