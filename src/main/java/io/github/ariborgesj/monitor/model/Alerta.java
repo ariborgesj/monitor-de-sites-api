@@ -15,6 +15,7 @@ public class Alerta{
     @Enumerated(EnumType.STRING)
     private TipoAlerta tipo;
     private Instant criadoEm;
+    @Enumerated(EnumType.STRING)
     private StatusEnvio statusEnvio;
 
     public Alerta(){
