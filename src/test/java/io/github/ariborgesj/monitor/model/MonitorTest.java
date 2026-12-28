@@ -14,7 +14,7 @@ public class MonitorTest{
     }
 
     @Test
-    void deveMudarEstadoEZerarFalhas(){
+    void deveMudarParaOnlineEZerarFalhaAoRegistrarSucesso(){
         monitor.setEstado(EstadoMonitor.DESCONHECIDO);
         monitor.setFalhasConsecutivas(3);
 
@@ -25,7 +25,7 @@ public class MonitorTest{
     }
 
     @Test
-    void deveAumentarContagemFalhasConsecutivas(){
+    void deveIncrementarFalhasEManterOnlineQuandoAbaixoDoLimite(){
         monitor.setEstado(EstadoMonitor.ONLINE);
         monitor.setFalhasConsecutivas(0);
         monitor.setLimiteFalhas(3);
@@ -37,8 +37,10 @@ public class MonitorTest{
         assertEquals(2, monitor.getFalhasConsecutivas());
     }
 
-    //@Test
+    @Test
+    void deveFicarOfflineApos3Falhas(){
 
+    }
 
    // @Test
 }
