@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Optional;
 
 @Service
 public class ProcessadorTransacaoService{
@@ -24,9 +25,11 @@ public class ProcessadorTransacaoService{
     }
 
     @Transactional
-    public void processarResultado(Long monitorId, ResultadoCheck resultado){
+    public Optional<Alerta> processarResultado(Long monitorId, ResultadoCheck resultado){
         Monitor monitor = monitorRepository.findById(monitorId).orElse(null);
-        if(monitor == null) return;
+        if(monitor == null) return Optional.empty();
+
+        Alerta alertaSalvo = null;
 
         registrarVerificacao(monitor, resultado);
 
@@ -37,16 +40,17 @@ public class ProcessadorTransacaoService{
         if(resultado.resultado() == ResultadoVerificacao.SUCESSO){
             monitor.registrarSucesso();
             if(estadoAnterior == EstadoMonitor.OFFLINE){
-                emitirAlerta(monitor, TipoAlerta.RECUPERACAO, resultado.verificadoEm());
+                alertaSalvo = emitirAlerta(monitor, TipoAlerta.RECUPERACAO, resultado.verificadoEm());
             }
         } else {
             monitor.registrarFalha();
             if(estadoAnterior != EstadoMonitor.OFFLINE && monitor.getEstado() == EstadoMonitor.OFFLINE){
-                emitirAlerta(monitor, TipoAlerta.QUEDA, resultado.verificadoEm());
+                alertaSalvo = emitirAlerta(monitor, TipoAlerta.QUEDA, resultado.verificadoEm());
             }
         }
 
         monitorRepository.save(monitor);
+        return Optional.ofNullable(alertaSalvo);
     }
 
     private void registrarVerificacao(Monitor monitor, ResultadoCheck resultado){
@@ -61,7 +65,7 @@ public class ProcessadorTransacaoService{
         verificacaoRepository.save(verificacao);
     }
 
-    private void emitirAlerta(Monitor monitor, TipoAlerta tipo, Instant verificadoEm){
+    private Alerta emitirAlerta(Monitor monitor, TipoAlerta tipo, Instant verificadoEm){
         Alerta alerta = new Alerta(
                 monitor.getId(),
                 monitor.getNome(),
@@ -70,6 +74,6 @@ public class ProcessadorTransacaoService{
                 verificadoEm,
                 StatusEnvio.NAO_CONFIGURADO
         );
-        alertaRepository.save(alerta);
+        return alertaRepository.save(alerta);
     }
 }
