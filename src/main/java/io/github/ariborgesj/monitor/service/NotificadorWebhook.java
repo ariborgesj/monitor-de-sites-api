@@ -47,15 +47,15 @@ public class NotificadorWebhook{
             int status = resposta.statusCode();
 
             if(status >= 200 && status <= 299){
-                log.info("Webhook enviado para o alerta {}({})", alerta.getId(), alerta.getTipo());
+                log.info("Webhook enviado para o alerta {} ({})", alerta.getId(), alerta.getTipo());
                 return StatusEnvio.ENVIADO;
             } else {
-                log.warn("Envio de webhook falhou para o alerta {}({}) - status HTTP: {}",
+                log.warn("Envio de webhook falhou para o alerta {} ({}) - status HTTP: {}",
                         alerta.getId(), alerta.getTipo(), status);
                 return StatusEnvio.FALHOU;
             }
         }catch(Exception e){
-            log.warn("Envio de webhook falhou para o alerta {}({}) - motivo: {}",
+            log.warn("Envio de webhook falhou para o alerta {} ({}) - motivo: {}",
                     alerta.getId(), alerta.getTipo(), e.getMessage());
             return StatusEnvio.FALHOU;
         }
