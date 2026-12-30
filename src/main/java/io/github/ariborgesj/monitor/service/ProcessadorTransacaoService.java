@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -25,9 +26,13 @@ public class ProcessadorTransacaoService{
     }
 
     @Transactional
-    public Optional<Alerta> processarResultado(Long monitorId, ResultadoCheck resultado){
-        Monitor monitor = monitorRepository.findById(monitorId).orElse(null);
-        if(monitor == null) return Optional.empty();
+    public Optional<Alerta> processarResultado(Long monitorId, ResultadoCheck resultado, Long geracaoInicial){
+        Monitor monitor = monitorRepository.findByIdForUpdate(monitorId).orElse(null);
+        if(monitor == null
+                || !Boolean.TRUE.equals(monitor.getAtivo())
+                || !Objects.equals(monitor.getGeracao(), geracaoInicial)){
+            return Optional.empty();
+        }
 
         registrarVerificacao(monitor, resultado);
 

@@ -74,9 +74,14 @@ public class AgendadorVerificacoes{
     }
 
     private void executarVerificacao(Monitor m){
-        ResultadoCheck resultado = verificadorHttp.verificar(m.getUrl(), m.getTimeoutSegundos());
+        Long monitorId = m.getId();
+        String url = m.getUrl();
+        int timeoutSegundos = m.getTimeoutSegundos();
+        Long geracaoInicial = m.getGeracao();
 
-        Optional<Alerta> alerta = processadorTransacaoService.processarResultado(m.getId(), resultado);
+        ResultadoCheck resultado = verificadorHttp.verificar(url, timeoutSegundos);
+
+        Optional<Alerta> alerta = processadorTransacaoService.processarResultado(monitorId, resultado, geracaoInicial);
 
         alerta.ifPresent(this::enviarWebhook);
     }

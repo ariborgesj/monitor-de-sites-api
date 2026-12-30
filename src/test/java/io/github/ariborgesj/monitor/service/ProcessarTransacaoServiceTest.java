@@ -13,8 +13,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -41,9 +43,9 @@ public class ProcessarTransacaoServiceTest{
         //resultado qualquer
         ResultadoCheck resultado = criarResultadoCheckQualquer(ResultadoVerificacao.TIMEOUT);
 
-        processadorTransacaoService.processarResultado(monitor.getId(), resultado);
-        processadorTransacaoService.processarResultado(monitor.getId(), resultado);
-        processadorTransacaoService.processarResultado(monitor.getId(), resultado);
+        processadorTransacaoService.processarResultado(monitor.getId(), resultado, monitor.getGeracao());
+        processadorTransacaoService.processarResultado(monitor.getId(), resultado, monitor.getGeracao());
+        processadorTransacaoService.processarResultado(monitor.getId(), resultado, monitor.getGeracao());
 
         assertEquals(1, alertaRepository.count());
         assertEquals(3, verificacaoRepository.count());
@@ -54,7 +56,7 @@ public class ProcessarTransacaoServiceTest{
         Monitor monitor = criarMonitorOffline();
         ResultadoCheck resultado = criarResultadoCheckQualquer(ResultadoVerificacao.SUCESSO);
 
-        processadorTransacaoService.processarResultado(monitor.getId(), resultado);
+        processadorTransacaoService.processarResultado(monitor.getId(), resultado, monitor.getGeracao());
 
         List<Alerta> alertas = alertaRepository.findAll();
         Monitor atualizado = monitorRepository.findById(monitor.getId()).orElseThrow();
@@ -62,6 +64,25 @@ public class ProcessarTransacaoServiceTest{
         assertEquals(1, alertas.size());
         assertEquals(TipoAlerta.RECUPERACAO, alertas.getFirst().getTipo());
         assertEquals(EstadoMonitor.ONLINE, atualizado.getEstado());
+    }
+
+    @Test
+    void deveDescartarResultadoQuandoGeracaoForDiferente(){
+        Monitor monitor = criarMonitorOnline();
+        Long geracaoInicial = monitor.getGeracao();
+        ResultadoCheck resultado = criarResultadoCheckQualquer(ResultadoVerificacao.SUCESSO);
+
+        monitor.setGeracao(geracaoInicial + 1);
+        monitorRepository.save(monitor);
+
+        Optional<Alerta> alerta = processadorTransacaoService.processarResultado(
+                monitor.getId(),
+                resultado,
+                geracaoInicial);
+
+        assertTrue(alerta.isEmpty());
+        assertEquals(0, alertaRepository.count());
+        assertEquals(0, verificacaoRepository.count());
     }
 
     private Monitor criarMonitorOnline(){
