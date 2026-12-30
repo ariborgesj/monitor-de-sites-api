@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface VerificacaoRepository extends JpaRepository<Verificacao, Long>{
     List<Verificacao> findByMonitorIdOrderByVerificadoEmDesc(Long monitorId, Pageable pageable);
+    void deleteByMonitorId(Long monitorId);
 }

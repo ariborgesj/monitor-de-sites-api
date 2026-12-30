@@ -5,6 +5,7 @@ import io.github.ariborgesj.monitor.dto.CriarMonitorRequest;
 import io.github.ariborgesj.monitor.dto.MonitorResponse;
 import io.github.ariborgesj.monitor.dto.VerificacaoResponse;
 import io.github.ariborgesj.monitor.exception.MonitorNaoEncontradoException;
+import io.github.ariborgesj.monitor.model.EstadoMonitor;
 import io.github.ariborgesj.monitor.model.Monitor;
 import io.github.ariborgesj.monitor.model.Verificacao;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
@@ -12,6 +13,7 @@ import io.github.ariborgesj.monitor.repository.VerificacaoRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
@@ -65,16 +67,43 @@ public class MonitorService{
         return monitorToResponse(monitor);
     }
 
+    @Transactional
     public MonitorResponse atualizar(Long monitorId, AtualizarMonitorRequest request){
-        Monitor monitor = monitorRepository.findById(monitorId)
+        Monitor monitor = monitorRepository.findByIdForUpdate(monitorId)
                 .orElseThrow(() -> new MonitorNaoEncontradoException("Monitor #" + monitorId + " não encontrado"));
 
+        String novaUrl = request.url().trim();
+        boolean urlMudou = !monitor.getUrl().equals(novaUrl);
+        boolean ativoAnterior = Boolean.TRUE.equals(monitor.getAtivo());
+        boolean novoAtivo = request.ativo();
+
+        boolean foiPausado = ativoAnterior && !novoAtivo;
+        boolean foiReativado = !ativoAnterior && novoAtivo;
+
         monitor.setNome(request.nome().trim());
-        monitor.setUrl(request.url().trim());
+        monitor.setUrl(novaUrl);
         monitor.setIntervaloSegundos(request.intervaloSegundos());
         monitor.setTimeoutSegundos(request.timeoutSegundos());
         monitor.setLimiteFalhas(request.limiteFalhas());
         monitor.setAtivo(request.ativo());
+
+        if(urlMudou){
+            verificacaoRepository.deleteByMonitorId(monitorId);
+
+            monitor.setEstado(EstadoMonitor.DESCONHECIDO);
+            monitor.setFalhasConsecutivas(0);
+            monitor.setUltimaVerificacaoEm(null);
+            monitor.setGeracao(monitor.getGeracao() + 1);
+        }
+        else if(foiPausado){
+            monitor.setGeracao(monitor.getGeracao() + 1);
+        }
+        else if(foiReativado){
+            monitor.setEstado(EstadoMonitor.DESCONHECIDO);
+            monitor.setFalhasConsecutivas(0);
+            monitor.setUltimaVerificacaoEm(null);
+            monitor.setGeracao(monitor.getGeracao() + 1);
+        }
 
         Monitor monitorSalvo = monitorRepository.save(monitor);
         return monitorToResponse(monitorSalvo);
