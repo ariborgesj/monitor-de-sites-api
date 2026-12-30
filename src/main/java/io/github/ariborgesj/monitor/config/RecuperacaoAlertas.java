@@ -11,11 +11,17 @@ import java.util.List;
 
 @Component
 public class RecuperacaoAlertas implements ApplicationRunner{
-    public void run(ApplicationArguments args){
+    private final AlertaRepository alertaRepository;
 
+    public RecuperacaoAlertas(AlertaRepository alertaRepository){
+        this.alertaRepository = alertaRepository;
     }
 
-    private List<Alerta> findByStatusEnvio(StatusEnvio status){
-        AlertaRepository alertaRepository.;
+    public void run(ApplicationArguments args){
+        List<Alerta> pendentes = alertaRepository.findByStatusEnvio(StatusEnvio.PENDENTE);
+
+        pendentes.forEach(a -> a.setStatusEnvio(StatusEnvio.FALHOU));
+
+        alertaRepository.saveAll(pendentes);
     }
 }
