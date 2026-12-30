@@ -87,6 +87,7 @@ public class AgendadorVerificacoes{
         alerta.setStatusEnvio(status);
         alertaRepository.save(alerta);
 
-        log.info("Alerta {}({}) gerado para o monitor {}", alerta.getId(), alerta.getTipo(), alerta.getNomeMonitor());
+        log.info("Alerta {}({}) gerado para o monitor {} - status webhook: {}",
+                alerta.getId(), alerta.getTipo(), alerta.getNomeMonitor(), status);
     }
 }
