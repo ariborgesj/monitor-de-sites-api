@@ -173,7 +173,8 @@ Os testes de integração usam Testcontainers, então o Docker precisa estar em 
 - [x] Verificação com cliente HTTP
 - [x] Agendador e histórico
 - [x] Estados, alertas, transações e testes
-- [ ] Paralelismo e webhook assíncrono
+- [x] Paralelismo e webhook assíncrono
+- [ ] Logs
 
 ### Depois da v1
 
