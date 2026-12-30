@@ -2,6 +2,7 @@ package io.github.ariborgesj.monitor.service;
 
 import io.github.ariborgesj.monitor.dto.ResultadoCheck;
 import io.github.ariborgesj.monitor.model.Monitor;
+import io.github.ariborgesj.monitor.repository.AlertaRepository;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -19,16 +20,22 @@ public class AgendadorVerificacoes{
     private final ProcessadorTransacaoService processadorTransacaoService;
     private final Executor executorVerificacoes;
     private final Set<Long> emExecucao = ConcurrentHashMap.newKeySet();
+    private final NotificadorWebhook notificadorWebhook;
+    private final AlertaRepository alertaRepository;
 
     public AgendadorVerificacoes(
             MonitorRepository monitorRepository,
             VerificadorHttp verificadorHttp,
             ProcessadorTransacaoService processadorTransacaoService,
-            Executor executorVerificacoes){
+            Executor executorVerificacoes,
+            NotificadorWebhook notificadorWebhook,
+            AlertaRepository alertaRepository){
         this.monitorRepository = monitorRepository;
         this.verificadorHttp = verificadorHttp;
         this.processadorTransacaoService = processadorTransacaoService;
         this.executorVerificacoes = executorVerificacoes;
+        this.notificadorWebhook = notificadorWebhook;
+        this.alertaRepository = alertaRepository;
     }
 
     @Scheduled(fixedDelay = 5000)
