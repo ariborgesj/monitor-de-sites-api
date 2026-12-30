@@ -6,6 +6,8 @@ import io.github.ariborgesj.monitor.model.Monitor;
 import io.github.ariborgesj.monitor.model.StatusEnvio;
 import io.github.ariborgesj.monitor.repository.AlertaRepository;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import java.time.Duration;
@@ -25,6 +27,7 @@ public class AgendadorVerificacoes{
     private final Set<Long> emExecucao = ConcurrentHashMap.newKeySet();
     private final NotificadorWebhook notificadorWebhook;
     private final AlertaRepository alertaRepository;
+    private static final Logger log = LoggerFactory.getLogger(AgendadorVerificacoes.class);
 
     public AgendadorVerificacoes(
             MonitorRepository monitorRepository,
@@ -80,7 +83,10 @@ public class AgendadorVerificacoes{
 
     private void enviarWebhook(Alerta alerta){
         StatusEnvio status = notificadorWebhook.enviar(alerta);
+
         alerta.setStatusEnvio(status);
         alertaRepository.save(alerta);
+
+        log.info("Alerta {}({}) gerado para o monitor {}", alerta.getId(), alerta.getTipo(), alerta.getNomeMonitor());
     }
 }

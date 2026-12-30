@@ -1,10 +1,12 @@
 package io.github.ariborgesj.monitor.service;
 
+import io.github.ariborgesj.monitor.config.RecuperacaoAlertas;
 import io.github.ariborgesj.monitor.model.Alerta;
 import io.github.ariborgesj.monitor.model.StatusEnvio;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -15,6 +17,7 @@ import java.time.Duration;
 public class NotificadorWebhook{
     private final String webhookUrl;
     private final HttpClient clienteHttp;
+    private static final Logger log = LoggerFactory.getLogger(NotificadorWebhook.class);
 
     public NotificadorWebhook(@Value("${monitor.webhook.url:}") String webhookUrl){
         this.webhookUrl = webhookUrl;
@@ -44,9 +47,15 @@ public class NotificadorWebhook{
 
             int status = resposta.statusCode();
 
-            if(status >= 200 && status <= 299) return StatusEnvio.ENVIADO;
-            else return StatusEnvio.FALHOU;
+            if(status >= 200 && status <= 299){
+                log.info("Webhook enviado para o alerta {}({})", alerta.getId(), alerta.getTipo());
+                return StatusEnvio.ENVIADO;
+            } else {
+                log.warn("Envio de webhook falhou {}({})", alerta.getId(), alerta.getTipo());
+                return StatusEnvio.FALHOU;
+            }
         }catch(Exception e){
+            log.warn("Envio de webhook falhou ({})", e);
             return StatusEnvio.FALHOU;
         }
     }
