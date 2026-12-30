@@ -1,6 +1,5 @@
 package io.github.ariborgesj.monitor.service;
 
-import io.github.ariborgesj.monitor.config.RecuperacaoAlertas;
 import io.github.ariborgesj.monitor.model.Alerta;
 import io.github.ariborgesj.monitor.model.StatusEnvio;
 import org.slf4j.Logger;
@@ -51,11 +50,13 @@ public class NotificadorWebhook{
                 log.info("Webhook enviado para o alerta {}({})", alerta.getId(), alerta.getTipo());
                 return StatusEnvio.ENVIADO;
             } else {
-                log.warn("Envio de webhook falhou {}({})", alerta.getId(), alerta.getTipo());
+                log.warn("Envio de webhook falhou para o alerta {}({}) - status HTTP: {}",
+                        alerta.getId(), alerta.getTipo(), status);
                 return StatusEnvio.FALHOU;
             }
         }catch(Exception e){
-            log.warn("Envio de webhook falhou ({})", e);
+            log.warn("Envio de webhook falhou para o alerta {}({}) - motivo: {}",
+                    alerta.getId(), alerta.getTipo(), e.getMessage());
             return StatusEnvio.FALHOU;
         }
     }
