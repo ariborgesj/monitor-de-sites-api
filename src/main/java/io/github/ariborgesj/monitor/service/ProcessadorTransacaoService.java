@@ -29,28 +29,20 @@ public class ProcessadorTransacaoService{
         Monitor monitor = monitorRepository.findById(monitorId).orElse(null);
         if(monitor == null) return Optional.empty();
 
-        Alerta alertaSalvo = null;
-
         registrarVerificacao(monitor, resultado);
 
         EstadoMonitor estadoAnterior = monitor.getEstado();
-
         monitor.setUltimaVerificacaoEm(resultado.verificadoEm());
 
         if(resultado.resultado() == ResultadoVerificacao.SUCESSO){
             monitor.registrarSucesso();
-            if(estadoAnterior == EstadoMonitor.OFFLINE){
-                alertaSalvo = emitirAlerta(monitor, TipoAlerta.RECUPERACAO, resultado.verificadoEm());
-            }
-        } else {
-            monitor.registrarFalha();
-            if(estadoAnterior != EstadoMonitor.OFFLINE && monitor.getEstado() == EstadoMonitor.OFFLINE){
-                alertaSalvo = emitirAlerta(monitor, TipoAlerta.QUEDA, resultado.verificadoEm());
-            }
         }
+        else monitor.registrarFalha();
+
+        Optional<TipoAlerta> tipoAlerta = detectarMudancaEstado(estadoAnterior, monitor.getEstado());
 
         monitorRepository.save(monitor);
-        return Optional.ofNullable(alertaSalvo);
+        return tipoAlerta.map(tipo -> emitirAlerta(monitor, tipo, resultado.verificadoEm()));
     }
 
     private void registrarVerificacao(Monitor monitor, ResultadoCheck resultado){
@@ -63,6 +55,16 @@ public class ProcessadorTransacaoService{
                 resultado.verificadoEm()
         );
         verificacaoRepository.save(verificacao);
+    }
+
+    private Optional<TipoAlerta> detectarMudancaEstado(EstadoMonitor anterior, EstadoMonitor atual){
+        if(anterior == EstadoMonitor.OFFLINE && atual != EstadoMonitor.OFFLINE){
+            return Optional.of(TipoAlerta.RECUPERACAO);
+        }
+        if(anterior != EstadoMonitor.OFFLINE && atual == EstadoMonitor.OFFLINE){
+            return Optional.of(TipoAlerta.QUEDA);
+        }
+        return Optional.empty();
     }
 
     private Alerta emitirAlerta(Monitor monitor, TipoAlerta tipo, Instant verificadoEm){
