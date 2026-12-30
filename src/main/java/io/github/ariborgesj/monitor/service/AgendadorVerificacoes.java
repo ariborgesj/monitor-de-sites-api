@@ -1,7 +1,9 @@
 package io.github.ariborgesj.monitor.service;
 
 import io.github.ariborgesj.monitor.dto.ResultadoCheck;
+import io.github.ariborgesj.monitor.model.Alerta;
 import io.github.ariborgesj.monitor.model.Monitor;
+import io.github.ariborgesj.monitor.model.StatusEnvio;
 import io.github.ariborgesj.monitor.repository.AlertaRepository;
 import io.github.ariborgesj.monitor.repository.MonitorRepository;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -9,6 +11,7 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
@@ -69,6 +72,15 @@ public class AgendadorVerificacoes{
 
     private void executarVerificacao(Monitor m){
         ResultadoCheck resultado = verificadorHttp.verificar(m.getUrl(), m.getTimeoutSegundos());
-        processadorTransacaoService.processarResultado(m.getId(), resultado);
+
+        Optional<Alerta> alerta = processadorTransacaoService.processarResultado(m.getId(), resultado);
+
+        alerta.ifPresent(this::enviarWebhook);
+    }
+
+    private void enviarWebhook(Alerta alerta){
+        StatusEnvio status = notificadorWebhook.enviar(alerta);
+        alerta.setStatusEnvio(status);
+        alertaRepository.save(alerta);
     }
 }
